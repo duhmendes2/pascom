@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel — Dinâmica Pascom</title>
+<link rel="stylesheet" href="shared/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="shared/storage.js"></script>
+<script src="shared/sound.js"></script>
+<script src="shared/cristo-pixels.js"></script>
+<script>PascomStore.init();</script>
+<style>
+  html, body { height: 100%; overflow: hidden; background: #05070f; }
+
+  /* Stage 1920x1080 com letterboxing */
+  .stage-wrap {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #05070f;
+  }
+  .stage {
+    position: relative;
+    width: 1920px; height: 1080px;
+    transform-origin: center center;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 40%, #0f1638 0%, #080c20 55%, #05070f 100%);
+  }
+
+  /* Aurora viva no painel */
+  .stage-aurora {
+    position: absolute; inset: -8%;
+    background:
+      radial-gradient(ellipse at 15% 20%, rgba(0,166,81,0.22) 0%, transparent 45%),
+      radial-gradient(ellipse at 85% 15%, rgba(252,221,9,0.14) 0%, transparent 45%),
+      radial-gradient(ellipse at 80% 85%, rgba(230,57,70,0.20) 0%, transparent 50%),
+      radial-gradient(ellipse at 15% 85%, rgba(0,114,188,0.28) 0%, transparent 50%);
+    filter: blur(30px);
+    animation: aurora-slow 24s ease-in-out infinite alternate;
+  }
+  @keyframes aurora-slow {
+    0% { transform: translate(0,0) scale(1); }
+    50% { transform: translate(-1.5%, 1%) scale(1.03); }
+    100% { transform: translate(2%, -1%) scale(1.02); }
+  }
+
+  /* Canvas de palavras */
+  #canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Halo atrás da figura */
+  .halo {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 900px; height: 900px;
+    background: radial-gradient(circle, rgba(242,201,76,0.18) 0%, rgba(242,201,76,0.05) 40%, transparent 70%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 3s ease;
+  }
+  .halo.on { opacity: 1; }
+  .halo.full {
+    background: radial-gradient(circle, rgba(242,201,76,0.35) 0%, rgba(252,221,9,0.12) 35%, transparent 70%);
+    animation: halo-pulse 6s ease-in-out infinite;
+  }
+  @keyframes halo-pulse {
+    0%,100% { transform: translate(-50%, -50%) scale(1); }
+    50%     { transform: translate(-50%, -50%) scale(1.06); }
+  }
+
+  /* Overlay de UI */
+  .ui-top {
+    position: absolute;
+    top: 44px; left: 44px; right: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 10;
+    pointer-events: none;
+  }
+  .ui-top img.logo { height: 44px; opacity: 0.9; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4)); }
+  .ui-pill {
+    padding: 14px 22px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+    font-family: ui-monospace, monospace;
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .ui-bottom {
+    position: absolute;
+    bottom: 44px; left: 44px; right: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .prompt-display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 72px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    color: var(--pc-cream);
+    max-width: 880px;
+    opacity: 0;
+    animation: fadeIn 2s ease 0.5s forwards;
+  }
+  .prompt-display em {
+    font-style: italic;
+    background: linear-gradient(120deg, #9eeac8 0%, var(--pc-yellow) 50%, #ffb0b6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+  .counter {
+    text-align: right;
+    font-family: ui-monospace, monospace;
+    color: rgba(255,255,255,0.5);
+    font-size: 13px;
+    letter-spacing: 0.15em;
+  }
+  .counter .n {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 88px;
+    line-height: 1;
+    color: var(--pc-cream);
+    letter-spacing: -0.03em;
+    font-weight: 400;
+    font-style: italic;
+    margin-bottom: 6px;
+  }
+  .counter .n em { color: var(--pc-gold); font-style: italic; }
+
+  /* Cristo como silhueta fantasma no fundo da stage */
+  .cristo-bg {
+    position: absolute;
+    left: 517px; top: 97px;
+    width: 886px; height: 886px;
+    background: url(assets/cristo.png) no-repeat center / contain;
+    opacity: 0.10;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    filter: blur(0.5px);
+    z-index: 2;
+  }
+
+  /* Palavras: revelam a imagem do Cristo via background-clip: text */
+  .word {
+    position: absolute;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    transform-origin: center;
+    will-change: transform, opacity, filter, background-position;
+    user-select: none;
+    color: transparent;
+    background-image: url(assets/cristo.png);
+    background-repeat: no-repeat;
+    background-size: 886px 886px;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: filter 0.4s ease;
+    z-index: 5;
+  }
+  .word.arrival {
+    filter: drop-shadow(0 0 22px rgba(255, 232, 140, 0.75));
+  }
+
+  /* Controles flutuantes (canto inferior direito) */
+  .ctrl {
+    position: fixed;
+    bottom: 20px; right: 20px;
+    z-index: 100;
+    display: flex;
+    gap: 8px;
+    opacity: 0.25;
+    transition: opacity 0.3s;
+  }
+  .ctrl:hover { opacity: 1; }
+  .ctrl button {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: rgba(255,255,255,0.8);
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Tweaks panel */
+  .tweaks {
+    position: fixed;
+    top: 20px; right: 20px;
+    z-index: 200;
+    width: 300px;
+    background: rgba(10,15,31,0.92);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 18px;
+    backdrop-filter: blur(10px);
+    display: none;
+    color: white;
+    font-family: var(--font-sans);
+  }
+  .tweaks.show { display: block; }
+  .tweaks h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 20px;
+    margin: 0 0 14px;
+  }
+  .tweaks label {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+  }
+  .tweaks input[type=range] { width: 100%; }
+  .tweaks select, .tweaks .opts {
+    width: 100%;
+    margin-top: 6px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: white;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .tweaks .opts { display: flex; gap: 6px; padding: 4px; }
+  .tweaks .opts button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    color: rgba(255,255,255,0.6);
+    font-size: 12px;
+    padding: 6px;
+    cursor: pointer;
+    border-radius: 6px;
+    text-transform: capitalize;
+  }
+  .tweaks .opts button.on {
+    background: rgba(255,255,255,0.12);
+    color: white;
+  }
+  .tweaks .val {
+    float: right;
+    color: var(--pc-gold);
+    font-family: ui-monospace, monospace;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .tweaks .check {
+    display: flex; align-items: center; gap: 8px;
+    text-transform: none; letter-spacing: 0; font-size: 14px; color: white;
+  }
+  .tweaks .row {
+    display: flex; gap: 6px; margin-top: 12px;
+  }
+  .tweaks .row button {
+    flex: 1;
+    padding: 8px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.12);
+    color: white;
+    border-radius: 8px;
+    font-size: 12px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage-wrap">
+  <div class="stage" id="stage">
+    <div class="stage-aurora"></div>
+    <div class="halo" id="halo"></div>
+    <canvas id="canvas" width="1920" height="1080"></canvas>
+    <div class="cristo-bg" id="cristoBg"></div>
+
+    <div class="ui-top">
+      <img class="logo" src="assets/pascom-logo-full.png" alt="Pascom">
+      <div class="ui-pill" id="statusPill">RESPOSTAS EM TEMPO REAL</div>
+    </div>
+
+    <div class="ui-bottom">
+      <div class="prompt-display">Eu comunico<br>Deus <em>para…</em></div>
+      <div class="counter" id="counter">
+        <span class="n"><em id="num">0</em></span>
+        PALAVRAS · CRISTO<br>SE REVELA
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Controles discretos -->
+<div class="ctrl">
+  <button id="btnTweaks" title="Tweaks">⚙</button>
+  <button id="btnFull" title="Tela cheia">⛶</button>
+</div>
+
+<!-- Tweaks panel -->
+<div class="tweaks" id="tweaksPanel">
+  <h3>Tweaks do painel</h3>
+
+  <label>Estilo de transição
+    <div class="opts" data-group="transition">
+      <button data-val="fly">Voar</button>
+      <button data-val="fade">Fade</button>
+      <button data-val="particles">Partículas</button>
+    </div>
+  </label>
+
+  <label>Forma de Cristo
+    <div class="opts" data-group="shape">
+      <button data-val="ressuscitado">Ressusc.</button>
+      <button data-val="cross">Cruz</button>
+      <button data-val="face">Rosto</button>
+      <button data-val="heart">Coração</button>
+    </div>
+  </label>
+
+  <label>Velocidade da animação <span class="val" id="vSpeed">1.0×</span>
+    <input type="range" id="iSpeed" min="0.3" max="2.5" step="0.1" value="1">
+  </label>
+
+  <label>Tamanho das palavras <span class="val" id="vSize">1.0×</span>
+    <input type="range" id="iSize" min="0.6" max="1.8" step="0.1" value="1">
+  </label>
+
+  <label>Densidade (palavras simultâneas) <span class="val" id="vDensity">1.0×</span>
+    <input type="range" id="iDensity" min="0.5" max="2" step="0.1" value="1">
+  </label>
+
+  <label>Intervalo de atualização <span class="val" id="vRefresh">3s</span>
+    <input type="range" id="iRefresh" min="1" max="10" step="1" value="3">
+  </label>
+
+  <label>Tema de fundo
+    <div class="opts" data-group="bg">
+      <button data-val="noite">Noite</button>
+      <button data-val="alvorada">Alvorada</button>
+      <button data-val="crepusculo">Crepúsculo</button>
+    </div>
+  </label>
+
+  <label class="check">
+    <input type="checkbox" id="iCounter" checked> Mostrar contador
+  </label>
+  <label class="check">
+    <input type="checkbox" id="iSound" checked> Efeito sonoro ao chegar
+  </label>
+
+  <div class="row">
+    <button id="btnClose">Fechar</button>
+  </div>
+</div>
+
+<script src="shared/painel-app.js?v=4"></script>
+
+</body>
+</html>

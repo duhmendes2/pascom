@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Eu comunico Deus para… — Pascom</title>
+<link rel="stylesheet" href="shared/styles.css">
+<script src="shared/storage.js"></script>
+<style>
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body {
+    /* Gradiente noturno mais denso, para celular */
+    background: radial-gradient(ellipse at 50% -10%, #1a2350 0%, #0a0f1f 55%, #06091a 100%);
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 2;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: max(28px, env(safe-area-inset-top)) 24px max(28px, env(safe-area-inset-bottom));
+  }
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .top img { height: 22px; opacity: 0.85; }
+  .step {
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.35);
+  }
+
+  /* Pergunta */
+  .prompt {
+    margin-top: 14vh;
+    text-align: left;
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--pc-gold);
+    margin-bottom: 18px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.2s forwards;
+  }
+  .prompt h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 44px;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: var(--pc-cream);
+    opacity: 0;
+    animation: fadeUp 1s ease 0.35s forwards;
+  }
+  .prompt h1 em {
+    font-style: italic;
+    background: linear-gradient(120deg, #9eeac8 0%, var(--pc-yellow) 50%, #ffb0b6 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .sub {
+    font-size: 15px;
+    color: rgba(250,246,238,0.62);
+    margin-top: 18px;
+    line-height: 1.5;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.55s forwards;
+  }
+  .sub b { color: var(--pc-cream); font-weight: 500; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Campo */
+  .field {
+    margin-top: auto;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.75s forwards;
+  }
+  .textbox {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid rgba(255,255,255,0.2);
+    padding: 14px 0;
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 400;
+    color: var(--pc-cream);
+    outline: none;
+    font-style: italic;
+    transition: border-color 0.3s;
+    resize: none;
+    min-height: 80px;
+    line-height: 1.25;
+  }
+  .textbox::placeholder { color: rgba(255,255,255,0.25); font-style: italic; }
+  .textbox:focus { border-color: var(--pc-gold); }
+
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+  .count { color: rgba(255,255,255,0.4); }
+  .count.warn { color: var(--pc-yellow); }
+  .hint { color: rgba(255,255,255,0.35); text-transform: uppercase; letter-spacing: 0.2em; }
+
+  .send {
+    margin-top: 28px;
+    width: 100%;
+    padding: 20px;
+    border: none;
+    border-radius: 18px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-size: 17px;
+    letter-spacing: 0.02em;
+    color: white;
+    background: linear-gradient(135deg, #00a651 0%, #0072bc 100%);
+    box-shadow: 0 14px 40px -15px rgba(0,114,188,0.8),
+                inset 0 1px 0 rgba(255,255,255,0.15);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .send:disabled {
+    opacity: 0.4;
+    background: rgba(255,255,255,0.08);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .send:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  /* Mensagem flutuando para cima */
+  .flying-word {
+    position: fixed;
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 28px;
+    color: var(--pc-cream);
+    pointer-events: none;
+    z-index: 50;
+    white-space: pre-wrap;
+    max-width: 80vw;
+    line-height: 1.25;
+    will-change: transform, opacity, filter;
+  }
+
+  /* Tela de confirmação */
+  .thanks {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px;
+    text-align: center;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+  }
+  .thanks.show { opacity: 1; pointer-events: auto; }
+  .thanks-icon {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #00a651, #0072bc);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 24px;
+    box-shadow: 0 0 60px rgba(0,114,188,0.5);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .thanks-icon svg { width: 28px; height: 28px; color: white; }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 60px rgba(0,114,188,0.4); }
+    50%      { transform: scale(1.05); box-shadow: 0 0 80px rgba(0,114,188,0.7); }
+  }
+  .thanks h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 34px;
+    margin: 0 0 14px;
+    letter-spacing: -0.02em;
+  }
+  .thanks p {
+    font-size: 15px;
+    color: rgba(250,246,238,0.65);
+    max-width: 300px;
+    line-height: 1.55;
+    margin: 0 0 36px;
+  }
+  .thanks-again {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.2);
+    color: var(--pc-cream);
+    padding: 12px 24px;
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  /* Luz atrás do campo quando focado */
+  .glow {
+    position: fixed;
+    bottom: 30%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 400px;
+    height: 400px;
+    background: radial-gradient(circle, rgba(242,201,76,0.12) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+    transition: opacity 0.5s, transform 0.5s;
+    opacity: 0;
+  }
+  .glow.on { opacity: 1; transform: translateX(-50%) scale(1.2); }
+
+  @media (min-width: 500px) {
+    .wrap { max-width: 480px; margin: 0 auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="pc-stage pc-grain"></div>
+<div class="glow" id="glow"></div>
+
+<div class="wrap" id="wrap">
+  <div class="top">
+    <img src="assets/pascom-logo.png" alt="Pascom">
+    <div class="step">03 · REFLEXÃO</div>
+  </div>
+
+  <div class="prompt">
+    <div class="eyebrow">Sua resposta é anônima</div>
+    <h1>Eu comunico<br>Deus <em>para…</em></h1>
+    <p class="sub">Pense nas <b>pessoas concretas</b> que recebem a sua maneira de viver a fé. Não é uma ideia — é um nome, um rosto, um grupo.</p>
+  </div>
+
+  <div class="field">
+    <textarea class="textbox" id="input" maxlength="120" rows="2" placeholder="ex: minha mãe, meus colegas de trabalho…" autocomplete="off" spellcheck="true"></textarea>
+    <div class="meta">
+      <span class="count" id="count">0 / 120</span>
+      <span class="hint">SEJA SINCERO</span>
+    </div>
+    <button class="send" id="send" disabled>
+      <span id="sendLabel">Enviar minha resposta</span>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- Tela de obrigado -->
+<div class="thanks" id="thanks">
+  <div class="thanks-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+  </div>
+  <h2>Sua palavra subiu.</h2>
+  <p>Ela será acolhida e, junto com as outras, formará a imagem de Cristo Ressuscitado no telão.</p>
+  <button class="thanks-again" id="again">Enviar outra resposta</button>
+</div>
+
+<script>
+  const input = document.getElementById('input');
+  const count = document.getElementById('count');
+  const send = document.getElementById('send');
+  const wrap = document.getElementById('wrap');
+  const thanks = document.getElementById('thanks');
+  const again = document.getElementById('again');
+  const glow = document.getElementById('glow');
+
+  function update(){
+    const v = input.value.trim();
+    const len = input.value.length;
+    count.textContent = len + ' / 120';
+    count.classList.toggle('warn', len > 100);
+    send.disabled = v.length < 2;
+  }
+  input.addEventListener('input', update);
+  input.addEventListener('focus', () => glow.classList.add('on'));
+  input.addEventListener('blur', () => glow.classList.remove('on'));
+
+  // Auto-resize textarea
+  input.addEventListener('input', function(){
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+  });
+
+  function flyAway(){
+    const rect = input.getBoundingClientRect();
+    const text = input.value.trim();
+    const word = document.createElement('div');
+    word.className = 'flying-word';
+    word.textContent = text;
+    word.style.left = rect.left + 'px';
+    word.style.top = rect.top + 'px';
+    word.style.width = rect.width + 'px';
+    document.body.appendChild(word);
+
+    const keyframes = [
+      { transform: 'translateY(0) scale(1)', opacity: 1, filter: 'blur(0px)' },
+      { transform: 'translateY(-30vh) scale(1.15)', opacity: 1, filter: 'blur(0px)', offset: 0.35 },
+      { transform: 'translateY(-80vh) scale(0.75)', opacity: 0.6, filter: 'blur(1px)', offset: 0.7 },
+      { transform: 'translateY(-120vh) scale(0.4)', opacity: 0, filter: 'blur(8px)' }
+    ];
+    word.animate(keyframes, {
+      duration: 2200,
+      easing: 'cubic-bezier(0.35, 0, 0.2, 1)',
+      fill: 'forwards'
+    }).onfinish = () => word.remove();
+
+    // Adiciona também algumas partículas de luz subindo
+    for(let i = 0; i < 8; i++){
+      const p = document.createElement('div');
+      const size = 3 + Math.random() * 4;
+      p.style.cssText = `
+        position:fixed;
+        left:${rect.left + Math.random() * rect.width}px;
+        top:${rect.top + rect.height/2}px;
+        width:${size}px;height:${size}px;
+        border-radius:50%;
+        background:${['#fcdd09','#00a651','#0072bc','#e63946'][i%4]};
+        filter: blur(1px);
+        pointer-events:none;
+        z-index:49;
+      `;
+      document.body.appendChild(p);
+      p.animate([
+        { transform: 'translate(0,0)', opacity: 1 },
+        { transform: `translate(${(Math.random()-0.5)*60}px, -100vh)`, opacity: 0 }
+      ], {
+        duration: 1800 + Math.random() * 800,
+        delay: Math.random() * 200,
+        easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)',
+        fill: 'forwards'
+      }).onfinish = () => p.remove();
+    }
+  }
+
+  function submit(){
+    const v = input.value.trim();
+    if(v.length < 2) return;
+
+    // Salva
+    PascomStore.add(v);
+
+    // Haptic
+    if(navigator.vibrate) navigator.vibrate(8);
+
+    // Anima
+    flyAway();
+
+    // Esconde o formulário, mostra obrigado
+    wrap.style.transition = 'opacity 0.6s ease 0.8s';
+    wrap.style.opacity = '0';
+    setTimeout(() => {
+      thanks.classList.add('show');
+    }, 1200);
+  }
+
+  send.addEventListener('click', submit);
+  input.addEventListener('keydown', (e) => {
+    if(e.key === 'Enter' && !e.shiftKey && !send.disabled){
+      e.preventDefault();
+      submit();
+    }
+  });
+
+  again.addEventListener('click', () => {
+    input.value = '';
+    update();
+    input.style.height = 'auto';
+    thanks.classList.remove('show');
+    wrap.style.opacity = '1';
+    setTimeout(() => input.focus(), 400);
+  });
+
+  // Auto-foco gentil após animações
+  setTimeout(() => input.focus(), 1400);
+</script>
+
+</body>
+</html>

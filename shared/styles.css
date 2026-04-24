@@ -1,0 +1,125 @@
+/* Pascom - Sistema de estilos compartilhado */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700&display=swap');
+
+:root {
+  /* Cores do logo Pascom (extraídas) */
+  --pc-green:  #00a651;
+  --pc-yellow: #fcdd09;
+  --pc-red:    #e63946;
+  --pc-blue:   #0072bc;
+
+  /* Paleta aurora — versão suave/escura */
+  --pc-ink-900: #0a0f1f;    /* fundo principal escuro */
+  --pc-ink-800: #111734;
+  --pc-ink-700: #1b2348;
+  --pc-ink-500: #3a4679;
+
+  --pc-cream:   #faf6ee;    /* off-white quente */
+  --pc-cream-2: #e8dfc9;
+
+  --pc-gold:    #f2c94c;
+
+  /* Gradiente aurora (suave) */
+  --pc-aurora: radial-gradient(ellipse at 20% 10%, rgba(0,166,81,0.25) 0%, transparent 50%),
+               radial-gradient(ellipse at 80% 20%, rgba(252,221,9,0.18) 0%, transparent 50%),
+               radial-gradient(ellipse at 70% 85%, rgba(230,57,70,0.22) 0%, transparent 55%),
+               radial-gradient(ellipse at 20% 90%, rgba(0,114,188,0.30) 0%, transparent 55%);
+
+  /* Fontes */
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-display: 'Fraunces', 'Plus Jakarta Sans', serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  color: var(--pc-cream);
+  background: var(--pc-ink-900);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fundo base com aurora viva */
+.pc-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--pc-ink-900);
+}
+.pc-stage::before {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  background: var(--pc-aurora);
+  filter: blur(20px);
+  animation: aurora-drift 18s ease-in-out infinite alternate;
+}
+@keyframes aurora-drift {
+  0%   { transform: translate(0,0) scale(1); }
+  50%  { transform: translate(-2%, 1.5%) scale(1.04); }
+  100% { transform: translate(2%, -1%) scale(1.02); }
+}
+
+/* Grão sutil */
+.pc-grain::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.08 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay;
+  opacity: 0.35;
+}
+
+/* Botões */
+.pc-btn {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 16px;
+  padding: 14px 22px;
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.06);
+  color: var(--pc-cream);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.pc-btn:hover { background: rgba(255,255,255,0.12); transform: translateY(-1px); }
+.pc-btn:active { transform: translateY(0); }
+.pc-btn.primary {
+  background: linear-gradient(135deg, var(--pc-green), var(--pc-blue) 70%);
+  border-color: transparent;
+  color: white;
+  box-shadow: 0 10px 30px -10px rgba(0,114,188,0.6);
+}
+.pc-btn.primary:hover { filter: brightness(1.1); }
+.pc-btn.warm {
+  background: linear-gradient(135deg, var(--pc-yellow), var(--pc-red));
+  border-color: transparent;
+  color: #1a0a0a;
+}
+.pc-btn.ghost { background: transparent; }
+.pc-btn.danger { background: rgba(230,57,70,0.18); border-color: rgba(230,57,70,0.4); color: #ff9aa1; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 3px; }
+
+/* util */
+.pc-row { display: flex; align-items: center; gap: 10px; }
+.pc-col { display: flex; flex-direction: column; gap: 10px; }
+.pc-mono { font-family: ui-monospace, 'SF Mono', Menlo, monospace; font-size: 13px; letter-spacing: 0.02em; }
+
+/* Logo reutilizável */
+.pc-logo-img {
+  height: 28px;
+  width: auto;
+  display: block;
+  filter: drop-shadow(0 2px 8px rgba(0,0,0,0.4));
+}

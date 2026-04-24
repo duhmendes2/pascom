@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dinâmica Pascom — Páscoa</title>
+<link rel="stylesheet" href="shared/styles.css">
+<style>
+  .wrap {
+    position: relative;
+    z-index: 2;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(28px, 5vw, 64px);
+  }
+  .header { display: flex; align-items: center; justify-content: space-between; }
+  .header img { height: 34px; }
+  .tag {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.55);
+    padding: 8px 14px;
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 999px;
+  }
+  .hero { margin-top: clamp(40px, 8vw, 90px); max-width: 920px; }
+  .eyebrow {
+    font-size: 13px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--pc-gold);
+    margin-bottom: 18px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(44px, 7vw, 92px);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    margin: 0 0 24px;
+  }
+  h1 em {
+    font-style: italic;
+    background: linear-gradient(120deg, var(--pc-green) 0%, var(--pc-yellow) 35%, var(--pc-red) 65%, var(--pc-blue) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .lead {
+    font-size: clamp(17px, 1.6vw, 20px);
+    line-height: 1.55;
+    color: rgba(250,246,238,0.78);
+    max-width: 640px;
+  }
+  .grid {
+    margin-top: clamp(48px, 6vw, 80px);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    position: relative;
+    padding: 26px 24px 24px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.035);
+    border: 1px solid rgba(255,255,255,0.09);
+    backdrop-filter: blur(8px);
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.25s ease;
+    overflow: hidden;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    background: rgba(255,255,255,0.06);
+    border-color: rgba(255,255,255,0.2);
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    opacity: 0.8;
+  }
+  .card.envio::before   { background: linear-gradient(90deg, var(--pc-green), var(--pc-yellow)); }
+  .card.painel::before  { background: linear-gradient(90deg, var(--pc-yellow), var(--pc-red)); }
+  .card.admin::before   { background: linear-gradient(90deg, var(--pc-red), var(--pc-blue)); }
+  .card.qr::before      { background: linear-gradient(90deg, var(--pc-blue), var(--pc-green)); }
+  .card-num {
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.15em;
+  }
+  .card-title {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 500;
+    margin: 10px 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .card-desc {
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(250,246,238,0.62);
+    margin-bottom: 20px;
+  }
+  .card-path {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--pc-gold);
+  }
+  .arrow { transition: transform 0.2s; }
+  .card:hover .arrow { transform: translateX(4px); }
+
+  .footer {
+    margin-top: auto;
+    padding-top: 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    color: rgba(255,255,255,0.4);
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .footer .meta { display: flex; gap: 24px; flex-wrap: wrap; }
+  .footer .meta span b { color: rgba(255,255,255,0.7); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="pc-stage pc-grain"></div>
+
+<div class="wrap">
+  <div class="header">
+    <img src="assets/pascom-logo-full.png" alt="Pascom Brasil">
+    <div class="tag">Dinâmica · Páscoa 2026</div>
+  </div>
+
+  <div class="hero">
+    <div class="eyebrow">Eu comunico Deus para…</div>
+    <h1>Cristo revelado<br>pela <em>resposta</em> de cada um.</h1>
+    <p class="lead">Uma dinâmica interativa em quatro páginas — envio anônimo pelo celular, moderação no mobile, e a imagem de Cristo Ressuscitado sendo formada no telão com as palavras do grupo.</p>
+  </div>
+
+  <div class="grid">
+    <a class="card envio" href="index.html" target="_blank">
+      <div class="card-num">01</div>
+      <div class="card-title">Envio</div>
+      <div class="card-desc">Celular do participante. Tela cheia, foco total no campo de texto, mensagem voa para cima ao enviar.</div>
+      <div class="card-path">/envio <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card painel" href="painel.html" target="_blank">
+      <div class="card-num">02</div>
+      <div class="card-title">Painel</div>
+      <div class="card-desc">Telão 16:9. Partículas carregam cada palavra até formarem a silhueta de Cristo Ressuscitado.</div>
+      <div class="card-path">/painel <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card admin" href="admin.html" target="_blank">
+      <div class="card-num">03</div>
+      <div class="card-title">Admin</div>
+      <div class="card-desc">Otimizado para celular do moderador. Lista compacta, aprovar tudo, preview ao vivo.</div>
+      <div class="card-path">/admin <span class="arrow">→</span></div>
+    </a>
+
+    <a class="card qr" href="qrcode.html" target="_blank">
+      <div class="card-num">04</div>
+      <div class="card-title">QR Code</div>
+      <div class="card-desc">Tela para projeção do link <b>duhmendes.com.br/pascom</b> com QR code grande e animado.</div>
+      <div class="card-path">/qrcode <span class="arrow">→</span></div>
+    </a>
+  </div>
+
+  <div class="footer">
+    <div class="meta">
+      <span><b>Duração</b>  50 min</span>
+      <span><b>Público</b>  60–100 pessoas</span>
+      <span><b>Idioma</b>  Português (BR)</span>
+    </div>
+    <div>Páscoa · comunicação do Ressuscitado</div>
+  </div>
+</div>
+
+</body>
+</html>
