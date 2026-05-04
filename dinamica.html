@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dinâmica PASCOM — Guia de Condução</title>
+<link rel="stylesheet" href="shared/styles.css">
+<style>
+
+/* ── Reset & base ── */
+html { scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+
+/* ── Wrap ── */
+.wrap {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+  padding: clamp(24px, 5vw, 60px) clamp(20px, 5vw, 64px);
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+/* ── Header ── */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: clamp(40px, 7vw, 80px);
+}
+.header img { height: 30px; opacity: 0.9; }
+.tag {
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+  border: 1px solid rgba(255,255,255,0.13);
+  padding: 7px 14px;
+  border-radius: 999px;
+}
+
+/* ── Hero ── */
+.hero { margin-bottom: clamp(48px, 7vw, 80px); max-width: 800px; }
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--pc-gold);
+  margin-bottom: 16px;
+}
+h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(40px, 6vw, 80px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  margin: 0 0 20px;
+}
+h1 em {
+  font-style: italic;
+  background: linear-gradient(120deg, var(--pc-green) 0%, var(--pc-yellow) 40%, var(--pc-red) 70%, var(--pc-blue) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.lead {
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.6;
+  color: rgba(250,246,238,0.7);
+  max-width: 600px;
+}
+
+/* ── Timeline nav ── */
+.timeline {
+  display: flex;
+  gap: 0;
+  margin-bottom: clamp(40px, 6vw, 64px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.1);
+  position: sticky;
+  top: 16px;
+  z-index: 10;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+}
+.tl-btn {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: none;
+  border-right: 1px solid rgba(255,255,255,0.08);
+  color: rgba(250,246,238,0.55);
+  padding: 14px 8px 12px;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  text-align: center;
+  transition: all 0.2s;
+  line-height: 1.3;
+}
+.tl-btn:last-child { border-right: none; }
+.tl-btn:hover { background: rgba(255,255,255,0.08); color: var(--pc-cream); }
+.tl-btn.active { background: rgba(255,255,255,0.1); color: var(--pc-cream); }
+.tl-btn .min {
+  display: block;
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--pc-gold);
+  margin-bottom: 4px;
+  letter-spacing: 0.1em;
+}
+
+/* ── Section blocks ── */
+.section {
+  border-radius: 24px;
+  padding: clamp(28px, 4vw, 48px);
+  margin-bottom: 24px;
+  border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03);
+  scroll-margin-top: 80px;
+}
+.section-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+.section-num {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: rgba(255,255,255,0.35);
+  padding-top: 4px;
+  white-space: nowrap;
+}
+.section-meta { flex: 1; }
+.section-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  margin: 0 0 8px;
+}
+.section-dur {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ── Linha colorida topo ── */
+.section[data-color="green"]  { border-top: 2px solid var(--pc-green); }
+.section[data-color="yellow"] { border-top: 2px solid var(--pc-yellow); }
+.section[data-color="red"]    { border-top: 2px solid var(--pc-red); }
+.section[data-color="blue"]   { border-top: 2px solid var(--pc-blue); }
+.section[data-color="purple"] { border-top: 2px solid #a78bfa; }
+
+/* ── Quote block ── */
+.quote {
+  border-left: 2px solid var(--pc-gold);
+  padding: 16px 20px;
+  margin: 20px 0;
+  background: rgba(242,201,76,0.07);
+  border-radius: 0 12px 12px 0;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(250,246,238,0.88);
+}
+
+/* ── Bullet list ── */
+.bullet-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.bullet-list li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 15px;
+  line-height: 1.5;
+  color: rgba(250,246,238,0.8);
+}
+.bullet-list li::before {
+  content: '→';
+  color: var(--pc-gold);
+  font-family: ui-monospace, monospace;
+  font-size: 13px;
+  padding-top: 2px;
+  flex-shrink: 0;
+}
+
+/* ── Label chip ── */
+.chip {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid;
+  margin-bottom: 16px;
+}
+.chip.green  { color: var(--pc-green);  border-color: rgba(0,166,81,0.4);  background: rgba(0,166,81,0.08); }
+.chip.yellow { color: var(--pc-yellow); border-color: rgba(252,221,9,0.4); background: rgba(252,221,9,0.08); }
+.chip.red    { color: #f87171;          border-color: rgba(248,113,113,0.4); background: rgba(248,113,113,0.08); }
+
+/* ── Timer widget ── */
+.timer-widget {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 24px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 16px;
+  margin: 20px 0;
+}
+.timer-display {
+  font-family: ui-monospace, monospace;
+  font-size: 42px;
+  letter-spacing: 0.04em;
+  color: var(--pc-cream);
+  min-width: 120px;
+  text-align: center;
+}
+.timer-display.warning { color: var(--pc-yellow); }
+.timer-display.danger  { color: var(--pc-red); animation: pulse-red 0.6s ease infinite alternate; }
+@keyframes pulse-red { from { opacity: 1; } to { opacity: 0.5; } }
+.timer-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-primary {
+  background: var(--pc-cream);
+  color: var(--pc-ink-900);
+}
+.btn-primary:hover { opacity: 0.9; transform: scale(1.02); }
+.btn-ghost {
+  background: rgba(255,255,255,0.08);
+  color: var(--pc-cream);
+  border: 1px solid rgba(255,255,255,0.15);
+}
+.btn-ghost:hover { background: rgba(255,255,255,0.14); }
+.timer-label {
+  font-size: 12px;
+  color: rgba(255,255,255,0.45);
+  margin-top: 4px;
+}
+
+/* ── Temas sorteador ── */
+.temas-section { margin: 24px 0; }
+.temas-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.temas-count {
+  font-size: 13px;
+  color: rgba(255,255,255,0.45);
+}
+.sorteio-display {
+  padding: 24px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 16px;
+  text-align: center;
+  margin: 16px 0;
+  min-height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.3s;
+}
+.sorteio-display.revealed {
+  background: rgba(0,166,81,0.08);
+  border-color: rgba(0,166,81,0.3);
+}
+.sorteio-num {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  letter-spacing: 0.15em;
+}
+.sorteio-tema {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 3vw, 32px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--pc-cream);
+}
+.sorteio-hint {
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+}
+.temas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+  margin-top: 16px;
+}
+.tema-card {
+  padding: 12px 14px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(250,246,238,0.75);
+  transition: all 0.2s;
+  cursor: default;
+}
+.tema-card .tnum {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  color: rgba(255,255,255,0.3);
+  display: block;
+  margin-bottom: 4px;
+}
+.tema-card.used {
+  opacity: 0.35;
+  text-decoration: line-through;
+}
+.tema-card.active {
+  background: rgba(0,166,81,0.1);
+  border-color: rgba(0,166,81,0.35);
+  color: var(--pc-cream);
+}
+
+/* ── Regras grid ── */
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.rule-card {
+  padding: 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  font-size: 14px;
+  color: rgba(250,246,238,0.8);
+  line-height: 1.4;
+}
+.rule-icon { font-size: 20px; margin-bottom: 8px; }
+
+/* ── Frases apoio ── */
+.frases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.frase-card {
+  padding: 16px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  font-style: italic;
+}
+.frase-card.ok {
+  background: rgba(0,166,81,0.08);
+  border: 1px solid rgba(0,166,81,0.25);
+  color: rgba(250,246,238,0.85);
+}
+.frase-card.fix {
+  background: rgba(252,221,9,0.07);
+  border: 1px solid rgba(252,221,9,0.2);
+  color: rgba(250,246,238,0.85);
+}
+.frase-label {
+  font-family: ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-style: normal;
+  opacity: 0.55;
+}
+
+/* ── Checklist ── */
+.checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 16px 0;
+}
+.check-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  user-select: none;
+}
+.check-item:hover { background: rgba(255,255,255,0.07); }
+.check-item.checked {
+  background: rgba(0,166,81,0.08);
+  border-color: rgba(0,166,81,0.3);
+}
+.check-box {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 2px solid rgba(255,255,255,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.check-item.checked .check-box {
+  background: var(--pc-green);
+  border-color: var(--pc-green);
+}
+.check-tick {
+  color: white;
+  font-size: 13px;
+  display: none;
+}
+.check-item.checked .check-tick { display: block; }
+.check-label {
+  font-size: 14px;
+  color: rgba(250,246,238,0.8);
+  line-height: 1.4;
+  flex: 1;
+}
+.check-item.checked .check-label {
+  color: rgba(250,246,238,0.5);
+  text-decoration: line-through;
+}
+.check-badge {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-family: ui-monospace, monospace;
+}
+.check-badge.must { background: rgba(230,57,70,0.2); color: #f87171; border: 1px solid rgba(230,57,70,0.3); }
+.check-badge.opt  { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.12); }
+
+/* ── Oração guide ── */
+.oracao-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 16px 0;
+}
+.oracao-step {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 14px;
+  border: 1px solid rgba(255,255,255,0.07);
+}
+.oracao-icon {
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.oracao-body { flex: 1; }
+.oracao-step-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--pc-cream);
+  margin-bottom: 4px;
+}
+.oracao-step-desc {
+  font-size: 13px;
+  color: rgba(250,246,238,0.6);
+  line-height: 1.5;
+}
+
+/* ── Painel "Eu comunico" ── */
+.painel-box {
+  padding: 28px;
+  background: rgba(255,255,255,0.04);
+  border: 1px dashed rgba(255,255,255,0.2);
+  border-radius: 20px;
+  text-align: center;
+  margin: 16px 0;
+}
+.painel-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  margin-bottom: 20px;
+}
+.painel-title em {
+  font-style: italic;
+  background: linear-gradient(120deg, #9eeac8 0%, var(--pc-yellow) 50%, #ffb0b6 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.painel-input-row {
+  display: flex;
+  gap: 10px;
+  max-width: 480px;
+  margin: 0 auto 20px;
+}
+.painel-input {
+  flex: 1;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--pc-cream);
+  outline: none;
+  transition: border-color 0.2s;
+}
+.painel-input::placeholder { color: rgba(255,255,255,0.35); }
+.painel-input:focus { border-color: rgba(255,255,255,0.4); }
+.painel-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  min-height: 60px;
+  padding: 8px 0;
+}
+.word-chip {
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: var(--pc-cream);
+  cursor: pointer;
+  transition: all 0.2s;
+  animation: pop-in 0.3s ease;
+}
+.word-chip:hover {
+  background: rgba(230,57,70,0.15);
+  border-color: rgba(230,57,70,0.4);
+}
+@keyframes pop-in {
+  from { transform: scale(0.7); opacity: 0; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+
+/* ── Divisor ── */
+.divider {
+  height: 1px;
+  background: rgba(255,255,255,0.07);
+  margin: 16px 0;
+}
+
+/* ── Alerta ── */
+.alert {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 16px 0;
+}
+.alert.warn {
+  background: rgba(252,221,9,0.08);
+  border: 1px solid rgba(252,221,9,0.25);
+  color: rgba(250,246,238,0.85);
+}
+.alert.info {
+  background: rgba(0,114,188,0.1);
+  border: 1px solid rgba(0,114,188,0.3);
+  color: rgba(250,246,238,0.85);
+}
+.alert-icon { font-size: 16px; flex-shrink: 0; padding-top: 1px; }
+
+/* ── Progress bar ── */
+.progress-bar {
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 999px;
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--pc-green), var(--pc-yellow), var(--pc-red));
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+/* ── Footer ── */
+.footer {
+  margin-top: 60px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: rgba(255,255,255,0.35);
+  font-size: 13px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .timeline { position: relative; top: 0; }
+  .tl-btn { padding: 10px 4px 8px; font-size: 10px; }
+  .timer-widget { flex-direction: column; align-items: flex-start; }
+  .temas-grid { grid-template-columns: 1fr 1fr; }
+  .painel-input-row { flex-direction: column; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="pc-stage pc-grain"></div>
+
+<div class="wrap">
+
+  <!-- Header -->
+  <div class="header">
+    <img src="assets/pascom-logo-full.png" alt="Pascom Brasil">
+    <div class="tag">Condução · Encontro Diocesano</div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="eyebrow">Guia do condutor · 45 minutos</div>
+    <h1>Missão de<br><em>comunicar</em> Jesus.</h1>
+    <p class="lead">Roteiro completo para o momento inicial do Encontro Diocesano da PASCOM. Cronômetros, sorteador de temas e checklist interativo — tudo nesta página.</p>
+  </div>
+
+  <!-- Barra de progresso geral -->
+  <div class="progress-bar" id="globalProgress">
+    <div class="progress-fill" style="width: 0%"></div>
+  </div>
+
+  <!-- Timeline nav -->
+  <div class="timeline" id="timeline">
+    <button class="tl-btn active" onclick="scrollTo_('sec0')">
+      <span class="min">0–3 min</span>Briefing
+    </button>
+    <button class="tl-btn" onclick="scrollTo_('sec1')">
+      <span class="min">0–10 min</span>Chegada
+    </button>
+    <button class="tl-btn" onclick="scrollTo_('sec2')">
+      <span class="min">10–30 min</span>Reels ao Vivo
+    </button>
+    <button class="tl-btn" onclick="scrollTo_('sec3')">
+      <span class="min">30–40 min</span>Oração
+    </button>
+    <button class="tl-btn" onclick="scrollTo_('sec4')">
+      <span class="min">40–45 min</span>Fechamento
+    </button>
+  </div>
+
+  <!-- ════════════════════════════════════ -->
+  <!-- SEÇÃO 0 — BRIEFING -->
+  <!-- ════════════════════════════════════ -->
+  <div class="section" id="sec0" data-color="green">
+    <div class="section-head">
+      <div class="section-num">00</div>
+      <div class="section-meta">
+        <div class="section-title">Briefing Inicial</div>
+        <div class="section-dur">2–3 minutos · abertura de energia</div>
+      </div>
+    </div>
+
+    <div class="chip green">Fala direta do condutor</div>
+
+    <div class="quote">
+      "Hoje não é só mais um encontro. É um momento pra alinhar quem nós somos como PASCOM."
+    </div>
+    <div class="quote">
+      "Aqui não tem espectador. Todo mundo participa."
+    </div>
+    <div class="quote">
+      "Comunicar não é só postar. É conectar pessoas com Deus e entre si."
+    </div>
+
+    <div class="divider"></div>
+
+    <ul class="bullet-list">
+      <li>Energia alta desde o primeiro segundo</li>
+      <li>Participação ativa — ninguém é plateia</li>
+      <li>Foco em conexão real, não performance</li>
+    </ul>
+
+    <div class="alert warn">
+      <span class="alert-icon">⚡</span>
+      <span>Não explicar demais aqui. Fala curta, impacto alto. O ritmo começa agora.</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════ -->
+  <!-- SEÇÃO 1 — CHEGADA ATIVA -->
+  <!-- ════════════════════════════════════ -->
+  <div class="section" id="sec1" data-color="yellow">
+    <div class="section-head">
+      <div class="section-num">01</div>
+      <div class="section-meta">
+        <div class="section-title">Chegada Ativa</div>
+        <div class="section-dur">0–10 minutos · quebra-gelo</div>
+      </div>
+    </div>
+
+    <div class="chip yellow">Dinâmica de 1 minuto</div>
+
+    <div class="quote">
+      "Você não vai ficar sozinho. Encontre alguém que você não conhece."
+    </div>
+
+    <ul class="bullet-list">
+      <li>Cada pessoa tem 1 minuto para contar sua história na PASCOM</li>
+      <li>Depois troca com o parceiro — ele conta, você ouve</li>
+      <li>Nenhum material necessário</li>
+    </ul>
+
+    <p style="font-size:14px;color:rgba(250,246,238,0.55);margin:0 0 8px;">Cronômetro — 1 minuto por pessoa</p>
+    <div class="timer-widget">
+      <div>
+        <div class="timer-display" id="t1-display">1:00</div>
+        <div class="timer-label" id="t1-label">Pronto para iniciar</div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn btn-primary" onclick="startTimer('t1', 60)">Iniciar</button>
+        <button class="btn btn-ghost" onclick="resetTimer('t1', 60)">Zerar</button>
+      </div>
+    </div>
+
+    <div class="alert info">
+      <span class="alert-icon">💡</span>
+      <span>Toque em <b>Iniciar</b> quando a primeira pessoa começar a falar. Troque ao zerar.</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════ -->
+  <!-- SEÇÃO 2 — DINÂMICA PRINCIPAL -->
+  <!-- ════════════════════════════════════ -->
+  <div class="section" id="sec2" data-color="red">
+    <div class="section-head">
+      <div class="section-num">02</div>
+      <div class="section-meta">
+        <div class="section-title">Reels ao Vivo</div>
+        <div class="section-dur">10–30 minutos · dinâmica central</div>
+      </div>
+    </div>
+
+    <div class="chip red">Como comunicar Jesus para quem não está na Igreja</div>
+
+    <p class="quote">
+      Criar um reels ao vivo de até 30 segundos comunicando Jesus para essa pessoa — sem igrejês, com linguagem real.
+    </p>
+
+    <!-- Regras -->
+    <div class="rules-grid">
+      <div class="rule-card">
+        <div class="rule-icon">⏱</div>
+        Até <b>30 segundos</b> de apresentação
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">💬</div>
+        Linguagem <b>simples</b> e direta
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">🚫</div>
+        <b>Zero igrejês</b> — fala de gente real
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">❤️</div>
+        Precisa gerar <b>conexão</b> genuína
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">👥</div>
+        Grupos de <b>3 a 5</b> pessoas
+      </div>
+      <div class="rule-card">
+        <div class="rule-icon">🎲</div>
+        Tema <b>sorteado</b> — sem escolha
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Sorteador de temas -->
+    <div class="temas-section">
+      <div class="temas-header">
+        <strong style="font-size:15px;">Sorteador de Temas</strong>
+        <span class="temas-count" id="temas-count">30 temas · 0 usados</span>
+      </div>
+
+      <div class="sorteio-display" id="sorteio-box">
+        <div class="sorteio-hint">Toque em <b>Sortear</b> para distribuir um tema ao próximo grupo</div>
+      </div>
+
+      <div class="timer-controls" style="margin-bottom:12px;gap:10px;">
+        <button class="btn btn-primary" onclick="sortearTema()">🎲 Sortear tema</button>
+        <button class="btn btn-ghost" onclick="resetTemas()">Zerar sorteio</button>
+      </div>
+
+      <!-- Grid de temas -->
+      <div class="temas-grid" id="temas-grid"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Cronômetro preparação -->
+    <p style="font-size:14px;color:rgba(250,246,238,0.55);margin:0 0 8px;">⏱ Preparação — 5 minutos</p>
+    <div class="timer-widget">
+      <div>
+        <div class="timer-display" id="t2-display">5:00</div>
+        <div class="timer-label" id="t2-label">Pronto</div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn btn-primary" onclick="startTimer('t2', 300)">Iniciar</button>
+        <button class="btn btn-ghost" onclick="resetTimer('t2', 300)">Zerar</button>
+      </div>
+    </div>
+
+    <!-- Cronômetro apresentação -->
+    <p style="font-size:14px;color:rgba(250,246,238,0.55);margin:16px 0 8px;">⏱ Apresentação — 30 segundos</p>
+    <div class="timer-widget">
+      <div>
+        <div class="timer-display" id="t3-display">0:30</div>
+        <div class="timer-label" id="t3-label">Pronto</div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn btn-primary" onclick="startTimer('t3', 30)">Iniciar</button>
+        <button class="btn btn-ghost" onclick="resetTimer('t3', 30)">Zerar</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Frases de apoio -->
+    <p style="font-size:13px;color:rgba(255,255,255,0.45);margin:0 0 12px;letter-spacing:0.15em;text-transform:uppercase;font-family:ui-monospace,monospace;">Frases de apoio — após cada apresentação</p>
+    <div class="frases-grid">
+      <div class="frase-card ok">
+        <div class="frase-label">✓ Valorizar</div>
+        "Isso conecta porque é real."
+      </div>
+      <div class="frase-card ok">
+        <div class="frase-label">✓ Reforçar</div>
+        "Isso é PASCOM na prática."
+      </div>
+      <div class="frase-card fix">
+        <div class="frase-label">→ Ajustar</div>
+        "Aqui faltou pensar na pessoa."
+      </div>
+      <div class="frase-card fix">
+        <div class="frase-label">→ Conectar</div>
+        "Como isso alcança quem nunca ouviu de Jesus?"
+      </div>
+    </div>
+
+    <div class="alert warn">
+      <span class="alert-icon">🎯</span>
+      <span>Apresentam <b>3 a 4 grupos</b>. Corrija com leveza. Conecte sempre com a missão.</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════ -->
+  <!-- SEÇÃO 3 — ORAÇÃO + MÚSICA -->
+  <!-- ════════════════════════════════════ -->
+  <div class="section" id="sec3" data-color="blue">
+    <div class="section-head">
+      <div class="section-num">03</div>
+      <div class="section-meta">
+        <div class="section-title">Oração + Música</div>
+        <div class="section-dur">30–40 minutos · momento contemplativo</div>
+      </div>
+    </div>
+
+    <div class="oracao-steps">
+      <div class="oracao-step">
+        <div class="oracao-icon">🎵</div>
+        <div class="oracao-body">
+          <div class="oracao-step-title">1. Música leve</div>
+          <div class="oracao-step-desc">Engajar todos. Criar o espaço interior. Pode ser instrumental ou suave.</div>
+        </div>
+      </div>
+      <div class="oracao-step">
+        <div class="oracao-icon">🗣️</div>
+        <div class="oracao-body">
+          <div class="oracao-step-title">2. Reflexão curta</div>
+          <div class="oracao-step-desc">
+            <span style="font-style:italic;opacity:0.85;">"A gente comunica o tempo todo… mas precisa deixar Deus falar com a gente."</span>
+          </div>
+        </div>
+      </div>
+      <div class="oracao-step">
+        <div class="oracao-icon">🙏</div>
+        <div class="oracao-body">
+          <div class="oracao-step-title">3. Oração guiada</div>
+          <div class="oracao-step-desc">
+            <ul class="bullet-list" style="margin:6px 0 0;">
+              <li>"Senhor, usa minha comunicação"</li>
+              <li>"Que eu fale com verdade"</li>
+              <li>"Que eu alcance quem precisa"</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="oracao-step">
+        <div class="oracao-icon">🔥</div>
+        <div class="oracao-body">
+          <div class="oracao-step-title">4. Música final</div>
+          <div class="oracao-step-desc">Mais intensa. Resposta à oração. Deixa o grupo em movimento.</div>
+        </div>
+      </div>
+    </div>
+
+    <p style="font-size:14px;color:rgba(250,246,238,0.55);margin:16px 0 8px;">⏱ Bloco oração — 10 minutos</p>
+    <div class="timer-widget">
+      <div>
+        <div class="timer-display" id="t4-display">10:00</div>
+        <div class="timer-label" id="t4-label">Pronto</div>
+      </div>
+      <div class="timer-controls">
+        <button class="btn btn-primary" onclick="startTimer('t4', 600)">Iniciar</button>
+        <button class="btn btn-ghost" onclick="resetTimer('t4', 600)">Zerar</button>
+      </div>
+    </div>
+
+    <div class="alert info">
+      <span class="alert-icon">🎶</span>
+      <span>Defina as 2 músicas antes do encontro. Tenha letra impressa se necessário. Confirme som ou músico.</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════ -->
+  <!-- SEÇÃO 4 — FECHAMENTO -->
+  <!-- ════════════════════════════════════ -->
+  <div class="section" id="sec4" data-color="purple">
+    <div class="section-head">
+      <div class="section-num">04</div>
+      <div class="section-meta">
+        <div class="section-title">Fechamento</div>
+        <div class="section-dur">40–45 minutos · palavra final</div>
+      </div>
+    </div>
+
+    <div class="quote">
+      "Se a gente não se conecta entre nós, não conecta ninguém com Cristo."
+    </div>
+    <div class="quote">
+      "PASCOM não é postar. É tocar pessoas."
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Painel interativo -->
+    <p style="font-size:13px;color:rgba(255,255,255,0.45);margin:0 0 12px;letter-spacing:0.15em;text-transform:uppercase;font-family:ui-monospace,monospace;">Painel opcional — "Eu comunico…"</p>
+
+    <div class="painel-box">
+      <div class="painel-title">Eu comunico <em>___</em></div>
+      <div class="painel-input-row">
+        <input class="painel-input" id="painel-word-input" type="text" placeholder="Digite uma palavra…" maxlength="30" onkeydown="if(event.key==='Enter') addWord()">
+        <button class="btn btn-primary" onclick="addWord()">Adicionar</button>
+      </div>
+      <div class="painel-words" id="painel-words"></div>
+    </div>
+
+    <div class="alert info">
+      <span class="alert-icon">✏️</span>
+      <span>Alternativa física: cartolina grande no chão ou parede, canetas para todos. Cada pessoa escreve uma palavra.</span>
+    </div>
+  </div>
+
+  <!-- ════════════════════════════════════ -->
+  <!-- CHECKLIST FINAL -->
+  <!-- ════════════════════════════════════ -->
+  <div class="section" id="checklist-sec" data-color="green">
+    <div class="section-head">
+      <div class="section-num">✓</div>
+      <div class="section-meta">
+        <div class="section-title">Checklist do Condutor</div>
+        <div class="section-dur">Marque cada item antes de entrar</div>
+      </div>
+    </div>
+
+    <div class="checklist" id="checklist">
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"><span class="check-tick">✓</span></div>
+        <span class="check-label">Lista de temas impressa ou aberta no celular</span>
+        <span class="check-badge must">obrigatório</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"><span class="check-tick">✓</span></div>
+        <span class="check-label">Músicas definidas e testadas no som</span>
+        <span class="check-badge must">obrigatório</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"><span class="check-tick">✓</span></div>
+        <span class="check-label">Controle de tempo (esta página aberta)</span>
+        <span class="check-badge must">obrigatório</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"><span class="check-tick">✓</span></div>
+        <span class="check-label">Condutor claro nas falas — sem improvisar discurso</span>
+        <span class="check-badge must">obrigatório</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"><span class="check-tick">✓</span></div>
+        <span class="check-label">Cartolina + canetas para painel "Eu comunico"</span>
+        <span class="check-badge opt">opcional</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"><span class="check-tick">✓</span></div>
+        <span class="check-label">Letra das músicas disponível para o grupo</span>
+        <span class="check-badge opt">opcional</span>
+      </div>
+      <div class="check-item" onclick="toggleCheck(this)">
+        <div class="check-box"><span class="check-tick">✓</span></div>
+        <span class="check-label">Alguém responsável pelo cronômetro</span>
+        <span class="check-badge opt">opcional</span>
+      </div>
+    </div>
+
+    <div style="margin-top:20px;padding:16px;background:rgba(255,255,255,0.04);border-radius:12px;display:flex;align-items:center;gap:14px;">
+      <div style="font-size:28px;" id="check-emoji">📋</div>
+      <div>
+        <div style="font-weight:600;font-size:15px;" id="check-status">Nenhum item marcado</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.45);" id="check-sub">Marque os itens acima conforme prepara o encontro</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <span>PASCOM · Encontro Diocesano · 2026</span>
+    <span>45 min · até 100 participantes · 30 temas</span>
+  </div>
+
+</div><!-- /wrap -->
+
+<script>
+/* ── Dados ── */
+const TEMAS = [
+  "Jovem desanimado com a fé",
+  "Pessoa em sofrimento profundo",
+  "Afastado da Igreja há anos",
+  "Acha que a Igreja é ultrapassada",
+  "Viciado em redes sociais",
+  "Só procura Deus no problema",
+  "Se sente indigno de Deus",
+  "Crê, mas não vive o que crê",
+  "Revoltado com a Igreja",
+  "Nunca teve contato com Jesus",
+  "Jovem com ansiedade",
+  "Universitário sem propósito",
+  "Mãe sobrecarregada",
+  "Casal em crise de relacionamento",
+  "Ex-seminarista ou ex-religiosa",
+  "Adolescente viciado em séries",
+  "Perdeu um familiar recentemente",
+  "Traído por um líder religioso",
+  "Ateu que respeita mas não crê",
+  "Trabalhador exausto sem tempo",
+  "Jovem com depressão",
+  "Sobreviveu tragédia e questiona Deus",
+  "\"Faço o bem sem olhar a quem\"",
+  "Influencer viciado em aprovação",
+  "Busca espiritualidade fora da Igreja",
+  "Pessoa rica que não precisa de Deus",
+  "Adolescente obrigado a ir à missa",
+  "Alguém que perdeu a esperança",
+  "Cristão perdido no ativismo político",
+  "Orou mas não foi atendido"
+];
+
+/* ── Estado sorteio ── */
+let usedTemas = new Set();
+let activeTema = null;
+
+/* ── Timers ── */
+const timers = {};
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const ss = s % 60;
+  return `${m}:${ss.toString().padStart(2,'0')}`;
+}
+
+function startTimer(id, total) {
+  if (timers[id]?.interval) clearInterval(timers[id].interval);
+  const disp = document.getElementById(`${id}-display`);
+  const lbl  = document.getElementById(`${id}-label`);
+  let remaining = timers[id]?.remaining ?? total;
+  disp.className = 'timer-display';
+
+  timers[id] = {
+    interval: setInterval(() => {
+      remaining--;
+      timers[id].remaining = remaining;
+      disp.textContent = formatTime(remaining);
+
+      const pct = remaining / total;
+      if (pct <= 0.1) {
+        disp.className = 'timer-display danger';
+        lbl.textContent = '⚠ Finalizando!';
+      } else if (pct <= 0.3) {
+        disp.className = 'timer-display warning';
+        lbl.textContent = 'Atenção — pouco tempo';
+      } else {
+        lbl.textContent = 'Rodando…';
+      }
+
+      if (remaining <= 0) {
+        clearInterval(timers[id].interval);
+        disp.textContent = '0:00';
+        lbl.textContent = '⏹ Tempo esgotado!';
+        try { new Audio('data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqFhYqF').play(); } catch(e) {}
+      }
+    }, 1000),
+    remaining
+  };
+  lbl.textContent = 'Rodando…';
+}
+
+function resetTimer(id, total) {
+  if (timers[id]?.interval) clearInterval(timers[id].interval);
+  timers[id] = { remaining: total };
+  const disp = document.getElementById(`${id}-display`);
+  const lbl  = document.getElementById(`${id}-label`);
+  disp.textContent = formatTime(total);
+  disp.className = 'timer-display';
+  lbl.textContent = 'Pronto';
+}
+
+/* ── Temas ── */
+function buildTemasGrid() {
+  const grid = document.getElementById('temas-grid');
+  grid.innerHTML = TEMAS.map((t, i) => `
+    <div class="tema-card${usedTemas.has(i) ? ' used' : ''}${activeTema === i ? ' active' : ''}" id="tc-${i}">
+      <span class="tnum">T${String(i+1).padStart(2,'0')}</span>
+      ${t}
+    </div>
+  `).join('');
+  document.getElementById('temas-count').textContent =
+    `${TEMAS.length} temas · ${usedTemas.size} usados`;
+}
+
+function sortearTema() {
+  const disponiveis = TEMAS.map((_,i) => i).filter(i => !usedTemas.has(i));
+  if (disponiveis.length === 0) {
+    document.getElementById('sorteio-box').innerHTML =
+      '<div class="sorteio-hint">🎉 Todos os temas foram usados! Zere para recomeçar.</div>';
+    return;
+  }
+
+  /* animação de rolagem */
+  const box = document.getElementById('sorteio-box');
+  box.className = 'sorteio-display';
+  box.innerHTML = '<div class="sorteio-hint" style="font-size:24px;">🎲</div>';
+
+  let ticks = 0;
+  const anim = setInterval(() => {
+    const rand = disponiveis[Math.floor(Math.random() * disponiveis.length)];
+    box.innerHTML = `<div class="sorteio-num">T${String(rand+1).padStart(2,'0')}</div>
+                     <div class="sorteio-tema">${TEMAS[rand]}</div>`;
+    ticks++;
+    if (ticks >= 14) {
+      clearInterval(anim);
+      /* resultado final */
+      const chosen = disponiveis[Math.floor(Math.random() * disponiveis.length)];
+      activeTema = chosen;
+      usedTemas.add(chosen);
+      box.className = 'sorteio-display revealed';
+      box.innerHTML = `
+        <div class="sorteio-num">T${String(chosen+1).padStart(2,'0')} · Grupo ${usedTemas.size}</div>
+        <div class="sorteio-tema">${TEMAS[chosen]}</div>
+        <div class="sorteio-hint">Toque em Sortear para o próximo grupo</div>
+      `;
+      buildTemasGrid();
+    }
+  }, 80);
+}
+
+function resetTemas() {
+  usedTemas = new Set();
+  activeTema = null;
+  document.getElementById('sorteio-box').innerHTML =
+    '<div class="sorteio-hint">Toque em <b>Sortear</b> para distribuir um tema ao próximo grupo</div>';
+  document.getElementById('sorteio-box').className = 'sorteio-display';
+  buildTemasGrid();
+}
+
+/* ── Checklist ── */
+function toggleCheck(el) {
+  el.classList.toggle('checked');
+  updateCheckStatus();
+}
+
+function updateCheckStatus() {
+  const items = document.querySelectorAll('#checklist .check-item');
+  const must  = document.querySelectorAll('#checklist .check-item:has(.check-badge.must)');
+  const checkedMust = document.querySelectorAll('#checklist .check-item.checked:has(.check-badge.must)');
+  const total = document.querySelectorAll('#checklist .check-item.checked').length;
+
+  const emoji  = document.getElementById('check-emoji');
+  const status = document.getElementById('check-status');
+  const sub    = document.getElementById('check-sub');
+
+  if (total === 0) {
+    emoji.textContent = '📋';
+    status.textContent = 'Nenhum item marcado';
+    sub.textContent = 'Marque os itens acima conforme prepara o encontro';
+  } else if (checkedMust.length < must.length) {
+    emoji.textContent = '⚠️';
+    status.textContent = `${total} de ${items.length} marcados — faltam obrigatórios`;
+    sub.textContent = 'Complete os itens marcados como obrigatório';
+  } else if (total < items.length) {
+    emoji.textContent = '✅';
+    status.textContent = `Obrigatórios OK — ${items.length - total} opcional(is) pendente(s)`;
+    sub.textContent = 'Pode entrar! Opcionais são um plus.';
+  } else {
+    emoji.textContent = '🚀';
+    status.textContent = 'Tudo pronto — pode começar!';
+    sub.textContent = 'Checklist 100% completo. Missão autorizada.';
+  }
+
+  /* Atualiza progresso global */
+  const pct = (total / items.length) * 100;
+  document.querySelector('.progress-fill').style.width = pct + '%';
+}
+
+/* ── Painel "Eu comunico" ── */
+const COLORS = [
+  'rgba(0,166,81,0.15)','rgba(252,221,9,0.15)','rgba(230,57,70,0.15)',
+  'rgba(0,114,188,0.15)','rgba(167,139,250,0.15)','rgba(251,191,36,0.15)'
+];
+let wordIdx = 0;
+
+function addWord() {
+  const input = document.getElementById('painel-word-input');
+  const val = input.value.trim();
+  if (!val) return;
+  const box = document.getElementById('painel-words');
+  const chip = document.createElement('span');
+  chip.className = 'word-chip';
+  chip.textContent = val;
+  chip.style.background = COLORS[wordIdx % COLORS.length];
+  chip.title = 'Clique para remover';
+  chip.onclick = () => chip.remove();
+  wordIdx++;
+  box.appendChild(chip);
+  input.value = '';
+  input.focus();
+}
+
+/* ── Timeline ── */
+function scrollTo_(id) {
+  document.getElementById(id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.tl-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['sec0','sec1','sec2','sec3','sec4'][i] === id);
+  });
+}
+
+/* ── Intersection observer — atualiza timeline ── */
+const secIds = ['sec0','sec1','sec2','sec3','sec4'];
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const idx = secIds.indexOf(e.target.id);
+      if (idx >= 0) {
+        document.querySelectorAll('.tl-btn').forEach((b,i) => b.classList.toggle('active', i === idx));
+      }
+    }
+  });
+}, { threshold: 0.4 });
+secIds.forEach(id => { const el = document.getElementById(id); if(el) obs.observe(el); });
+
+/* ── Init ── */
+buildTemasGrid();
+updateCheckStatus();
+</script>
+
+</body>
+</html>

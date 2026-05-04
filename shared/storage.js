@@ -6,14 +6,21 @@
   const SUPABASE_URL = 'https://teosjcsistcmeqzbekvw.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_JNdSt_fNpVqIx2IQ4Pu2Ww_bNS8aJfE';
   const TABLE = 'pascom_respostas';
+  const SETTINGS_TABLE = 'pascom_settings';
   const LS_KEY = 'pascom_respostas_v2';
   const TWEAKS_KEY = 'pascom_tweaks_v1';
+  const MOD_KEY = 'pascom_moderation_v1';
+  const LOCK_LS_KEY = 'pascom_send_lock_v1';
 
   // Estado local (cache + fallback se API falhar)
   let cache = [];
   let useSupabase = true;
   let supabase = null;
   let subscribers = new Set();
+
+  // Lock state: { locked: bool, countdownAt: ms-timestamp }
+  let lockState = { locked: true, countdownAt: 0 };
+  let lockSubscribers = new Set();
 
   // BroadcastChannel para abas no mesmo dispositivo
   let channel = null;
@@ -70,15 +77,80 @@
     }
   }
 
+  // ---------- Send lock (bloqueio de envio + countdown) ----------
+  function loadLockLS(){
+    try {
+      const raw = localStorage.getItem(LOCK_LS_KEY);
+      if(!raw) return { locked: true, countdownAt: 0 };
+      return JSON.parse(raw);
+    } catch(e){ return { locked: true, countdownAt: 0 }; }
+  }
+  function saveLockLS(s){ try { localStorage.setItem(LOCK_LS_KEY, JSON.stringify(s)); } catch(e){} }
+
+  function notifyLock(){
+    lockSubscribers.forEach(fn => { try { fn(lockState); } catch(e){} });
+  }
+
+  async function fetchLock(){
+    if(useSupabase && supabase){
+      try {
+        const { data, error } = await supabase
+          .from(SETTINGS_TABLE).select('*').eq('key','send_lock').maybeSingle();
+        if(error) throw error;
+        if(data && data.value){
+          lockState = data.value;
+          saveLockLS(lockState);
+        }
+      } catch(e){
+        // tabela pode não existir → fallback LS
+        lockState = loadLockLS();
+      }
+    } else {
+      lockState = loadLockLS();
+    }
+    return lockState;
+  }
+
+  async function setSendLocked(locked){
+    const newState = { locked: !!locked, countdownAt: locked ? 0 : Date.now() };
+    lockState = newState;
+    saveLockLS(newState);
+    notifyLock();
+    try { channel && channel.postMessage({ type:'lock', state:newState }); } catch(e){}
+    if(useSupabase && supabase){
+      try {
+        await supabase.from(SETTINGS_TABLE)
+          .upsert({ key:'send_lock', value: newState, updated_at: new Date().toISOString() });
+      } catch(e){ console.warn('lock save falhou (verifique tabela pascom_settings)', e); }
+    }
+  }
+
+  function subscribeLockRealtime(){
+    if(!useSupabase || !supabase) return;
+    try {
+      supabase.channel('pascom-settings-rt')
+        .on('postgres_changes', { event:'*', schema:'public', table: SETTINGS_TABLE }, async () => {
+          await fetchLock(); notifyLock();
+        })
+        .subscribe();
+    } catch(e){}
+  }
+
+  function isModerationEnabled(){
+    try { return localStorage.getItem(MOD_KEY) !== 'false'; }
+    catch(e) { return true; }
+  }
+
   async function add(text){
     const clean = String(text).trim().slice(0,120);
     if(!clean) return null;
+    const status = isModerationEnabled() ? 'pending' : 'approved';
 
     if(useSupabase && supabase){
       try {
         const { data, error } = await supabase
           .from(TABLE)
-          .insert({ text: clean, status: 'pending' })
+          .insert({ text: clean, status })
           .select()
           .single();
         if(error) throw error;
@@ -98,7 +170,7 @@
     const item = {
       id: 'local_' + Date.now() + '_' + Math.random().toString(36).slice(2,7),
       text: clean,
-      status: 'pending',
+      status,
       createdAt: Date.now()
     };
     cache = [item, ...cache];
@@ -220,6 +292,28 @@
     };
   }
 
+  function subscribeLock(fn){
+    lockSubscribers.add(fn);
+    return () => lockSubscribers.delete(fn);
+  }
+
+  // Cross-tab lock sync
+  try {
+    channel && channel.addEventListener('message', (e) => {
+      if(e.data && e.data.type === 'lock' && e.data.state){
+        lockState = e.data.state;
+        saveLockLS(lockState);
+        notifyLock();
+      }
+    });
+  } catch(e){}
+  window.addEventListener('storage', (e) => {
+    if(e.key === LOCK_LS_KEY){
+      lockState = loadLockLS();
+      notifyLock();
+    }
+  });
+
   // Acesso síncrono ao cache
   const Store = {
     ready: false,
@@ -240,14 +334,31 @@
       try { channel && channel.postMessage({type:'tweaks'}); } catch(e){}
     },
 
+    getModerationEnabled(){ return isModerationEnabled(); },
+    setModerationEnabled(val){
+      localStorage.setItem(MOD_KEY, val ? 'true' : 'false');
+      try { channel && channel.postMessage({type:'moderation', val}); } catch(e){}
+    },
+
+    // Send lock API
+    getSendLocked(){ return lockState.locked; },
+    getSendLockState(){ return Object.assign({}, lockState); },
+    setSendLocked,
+    subscribeLock,
+
     async init(){
       initSupabase();
+      lockState = loadLockLS();
       await fetchAll();
+      await fetchLock();
       subscribeRealtime();
+      subscribeLockRealtime();
       // Polling de segurança a cada 3s (para casos sem realtime)
       setInterval(() => { fetchAll().then(() => notify()); }, 4000);
+      setInterval(() => { fetchLock().then(() => notifyLock()); }, 4000);
       Store.ready = true;
       notify();
+      notifyLock();
     }
   };
 

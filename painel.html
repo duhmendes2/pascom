@@ -6,37 +6,41 @@
 <title>Painel — Dinâmica Pascom</title>
 <link rel="stylesheet" href="shared/styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="shared/storage.js"></script>
+<script src="shared/storage.js?v=3"></script>
 <script src="shared/sound.js"></script>
 <script src="shared/cristo-pixels.js"></script>
 <script>PascomStore.init();</script>
 <style>
   html, body { height: 100%; overflow: hidden; background: #05070f; }
 
-  /* Stage 1920x1080 com letterboxing */
+  /* Stage 1920x1080 com letterboxing — bg estende pro viewport todo */
   .stage-wrap {
     position: fixed; inset: 0;
     display: flex; align-items: center; justify-content: center;
-    background: #05070f;
+    background:
+      radial-gradient(ellipse at 50% 40%, #0f1638 0%, #080c20 55%, #05070f 100%);
+    overflow: hidden;
   }
   .stage {
     position: relative;
     width: 1920px; height: 1080px;
     transform-origin: center center;
     overflow: hidden;
-    background: radial-gradient(ellipse at 50% 40%, #0f1638 0%, #080c20 55%, #05070f 100%);
+    background: transparent;
   }
 
-  /* Aurora viva no painel */
+  /* Aurora viva — fica no stage-wrap para cobrir viewport todo */
   .stage-aurora {
-    position: absolute; inset: -8%;
+    position: absolute; inset: -10%;
     background:
       radial-gradient(ellipse at 15% 20%, rgba(0,166,81,0.22) 0%, transparent 45%),
       radial-gradient(ellipse at 85% 15%, rgba(252,221,9,0.14) 0%, transparent 45%),
       radial-gradient(ellipse at 80% 85%, rgba(230,57,70,0.20) 0%, transparent 50%),
       radial-gradient(ellipse at 15% 85%, rgba(0,114,188,0.28) 0%, transparent 50%);
-    filter: blur(30px);
+    filter: blur(40px);
     animation: aurora-slow 24s ease-in-out infinite alternate;
+    pointer-events: none;
+    z-index: 0;
   }
   @keyframes aurora-slow {
     0% { transform: translate(0,0) scale(1); }
@@ -153,6 +157,7 @@
     mix-blend-mode: screen;
     filter: blur(0.5px);
     z-index: 2;
+    display: none;
   }
 
   /* Palavras: revelam a imagem do Cristo via background-clip: text */
@@ -285,19 +290,82 @@
     cursor: pointer;
     font-family: inherit;
   }
+
+  /* QR Modal overlay */
+  .qr-modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .qr-modal-overlay.open {
+    display: flex;
+    opacity: 1;
+  }
+  .qr-modal-content {
+    background: rgba(10,15,31,0.95);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 24px;
+    padding: 40px;
+    text-align: center;
+    backdrop-filter: blur(12px);
+    animation: modalSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes modalSlideIn {
+    from { transform: scale(0.85) translateY(-20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .qr-modal-content img {
+    width: min(70vmin, 560px);
+    height: min(70vmin, 560px);
+    background: white;
+    padding: 24px;
+    border-radius: 24px;
+    margin-bottom: 24px;
+    box-sizing: border-box;
+    display: block;
+  }
+  .qr-modal-content p {
+    font-family: ui-monospace, monospace;
+    font-size: 22px;
+    color: rgba(158,234,200,0.95);
+    margin: 0 0 10px;
+    letter-spacing: 0.05em;
+  }
+  .qr-modal-content .hint {
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 14px;
+  }
+
 </style>
 </head>
 <body>
 
 <div class="stage-wrap">
+  <div class="stage-aurora"></div>
   <div class="stage" id="stage">
-    <div class="stage-aurora"></div>
     <div class="halo" id="halo"></div>
     <canvas id="canvas" width="1920" height="1080"></canvas>
     <div class="cristo-bg" id="cristoBg"></div>
 
     <div class="ui-top">
-      <img class="logo" src="assets/pascom-logo-full.png" alt="Pascom">
+      <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 16px;">
+        <img class="logo" src="assets/pascom-logo-full.png" alt="Pascom">
+        <div id="qrBox" style="padding: 12px 16px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; text-align: center; cursor: pointer; transition: all 0.3s ease; pointer-events: auto;" onmouseover="this.style.background='rgba(255,255,255,0.08)'; this.style.borderColor='rgba(255,255,255,0.15)'; this.style.transform='scale(1.03)'" onmouseout="this.style.background='rgba(255,255,255,0.04)'; this.style.borderColor='rgba(255,255,255,0.08)'; this.style.transform='scale(1)'">
+          <div style="font-family: ui-monospace, monospace; font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.5); margin-bottom: 8px;">Visite e responda</div>
+          <img id="qrImg" src="assets/qrcode.png" alt="QR Code" style="width: 96px; height: 96px; border-radius: 8px; margin-bottom: 8px; background: white; padding: 4px; box-sizing: border-box;">
+          <div style="font-family: ui-monospace, monospace; font-size: 12px; color: rgba(158,234,200,0.8); word-break: break-all;">duhmendes.com.br/pascom</div>
+        </div>
+      </div>
       <div class="ui-pill" id="statusPill">RESPOSTAS EM TEMPO REAL</div>
     </div>
 
@@ -308,6 +376,15 @@
         PALAVRAS · CRISTO<br>SE REVELA
       </div>
     </div>
+  </div>
+</div>
+
+<!-- QR Modal -->
+<div class="qr-modal-overlay" id="qrModal">
+  <div class="qr-modal-content">
+    <img src="assets/qrcode.png" alt="QR Code">
+    <p>duhmendes.com.br/pascom</p>
+    <div class="hint">Toque para fechar</div>
   </div>
 </div>
 
@@ -374,7 +451,7 @@
   </div>
 </div>
 
-<script src="shared/painel-app.js?v=4"></script>
+<script src="shared/painel-app.js?v=8"></script>
 
 </body>
 </html>

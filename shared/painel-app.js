@@ -56,7 +56,12 @@
     alvorada:   'radial-gradient(ellipse at 50% 90%, #4a2a55 0%, #1a1a3d 45%, #080c20 100%)',
     crepusculo: 'radial-gradient(ellipse at 50% 80%, #5c2a2a 0%, #1f1535 50%, #070815 100%)'
   };
-  function applyBg(){ stage.style.background = bgThemes[tweaks.bg] || bgThemes.noite; }
+  const stageWrap = stage.parentElement;
+  function applyBg(){
+    const bg = bgThemes[tweaks.bg] || bgThemes.noite;
+    stageWrap.style.background = bg;
+    stage.style.background = 'transparent';
+  }
   function applyCounter(){ counterEl.style.display = tweaks.counter ? 'block' : 'none'; }
   applyBg(); applyCounter();
 
@@ -67,6 +72,23 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen();
   };
+
+  // --- QR Modal ---
+  const qrModal = document.getElementById('qrModal');
+  const qrBox = document.getElementById('qrBox');
+  if (qrBox && qrModal) {
+    qrBox.addEventListener('click', (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      qrModal.classList.add('open');
+      console.log('[QR] modal opened');
+    });
+    qrModal.addEventListener('click', () => {
+      qrModal.classList.remove('open');
+    });
+  } else {
+    console.warn('[QR] qrBox ou qrModal não encontrados', {qrBox, qrModal});
+  }
 
   function setOptGroup(group, val){
     panel.querySelectorAll(`[data-group="${group}"] button`).forEach(b =>
@@ -218,6 +240,8 @@
 
   function animateIn(el, left, top, finalOpacity){
     const dur = 2800 / tweaks.speed;
+    const driftX = (Math.random() - 0.5) * 32;  // ±16px
+    const driftY = (Math.random() - 0.5) * 24;  // ±12px
 
     // Brief arrival glow
     el.classList.add('arrival');
@@ -225,8 +249,8 @@
 
     if (tweaks.transition === 'fade'){
       el.animate([
-        { opacity: 0, transform: 'scale(0.82)', filter: 'blur(5px)' },
-        { opacity: finalOpacity, transform: 'scale(1)', filter: 'blur(0)' }
+        { opacity: 0, transform: `translate(${driftX}px, ${driftY}px) scale(0.82)`, filter: 'blur(5px)' },
+        { opacity: finalOpacity, transform: `translate(${driftX * 0.3}px, ${driftY * 0.3}px) scale(1)`, filter: 'blur(0)' }
       ], { duration: dur * 0.55, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', fill: 'forwards' });
       return;
     }
@@ -235,9 +259,9 @@
       spawnParticles(left + el.offsetWidth / 2, top + el.offsetHeight / 2, 13);
       setTimeout(() => {
         el.animate([
-          { opacity: 0, transform: 'scale(0.35)', filter: 'blur(7px)' },
-          { opacity: finalOpacity, transform: 'scale(1.18)', filter: 'blur(0)', offset: 0.68 },
-          { opacity: finalOpacity, transform: 'scale(1)',    filter: 'blur(0)' }
+          { opacity: 0, transform: `scale(0.35) translate(${driftX}px, ${driftY}px)`, filter: 'blur(7px)' },
+          { opacity: finalOpacity, transform: `scale(1.18) translate(${driftX * 0.4}px, ${driftY * 0.4}px)`, filter: 'blur(0)', offset: 0.68 },
+          { opacity: finalOpacity, transform: `scale(1) translate(${driftX * 0.15}px, ${driftY * 0.15}px)`, filter: 'blur(0)' }
         ], { duration: dur * 0.65, easing: 'cubic-bezier(0.34, 1.6, 0.64, 1)', fill: 'forwards' });
       }, dur * 0.22);
       return;
@@ -255,7 +279,7 @@
     el.animate([
       { transform: `translate(${dx}px,${dy}px) scale(0.45) rotate(${rot}deg)`, opacity: 0,            filter: 'blur(9px)' },
       { transform: `translate(${dx*0.28}px,${dy*0.28}px) scale(0.97)`,         opacity: finalOpacity, filter: 'blur(1px)', offset: 0.54 },
-      { transform: 'translate(0,0) scale(1)',                                   opacity: finalOpacity, filter: 'blur(0)' }
+      { transform: `translate(${driftX * 0.2}px,${driftY * 0.2}px) scale(1)`,   opacity: finalOpacity, filter: 'blur(0)' }
     ], { duration: dur, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
   }
 
@@ -313,15 +337,17 @@
         const fontSize   = ((10 + Math.random() * 10) * tweaks.size).toFixed(1);
         const opacity    = (0.45 + Math.random() * 0.55).toFixed(2);
         const el         = createWordEl(r.text, fontSize, opacity);
-        existingWords.push({ rootId: r.id, el, target });
+        const w          = { rootId: r.id, el, target };
+        existingWords.push(w);
 
-        const delay = firstSync ? 0 : (idx * 170 + k * 65);
-        setTimeout(() => placeWord({ el, target }, !firstSync, opacity), delay);
+        // Stagger: gradual aparição das palavras
+        const delay = firstSync ? 0 : (idx * 250 + k * 120);
+        setTimeout(() => placeWord(w, !firstSync, opacity), delay);
       }
 
       // Sound: one chime per response, capped at 6 simultaneous
       if (!firstSync && tweaks.sound && idx < 6){
-        setTimeout(() => { try { PascomSound.arrive(); } catch(e){} }, 120 + idx * 170);
+        setTimeout(() => { try { PascomSound.arrive(); } catch(e){} }, 120 + idx * 250);
       }
     });
 
